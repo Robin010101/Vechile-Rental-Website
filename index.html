@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveIndia - Premium Vehicle Rentals</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #ff4d00;
+            --primary-dark: #cc3d00;
+            --secondary: #1a1a2e;
+            --accent: #f39c12;
+            --dark: #0f0f23;
+            --light: #f8f9fa;
+            --glass: rgba(255,255,255,0.08);
+            --glass-border: rgba(255,255,255,0.15);
+            --gradient-1: linear-gradient(135deg, #ff4d00, #f39c12);
+            --gradient-2: linear-gradient(135deg, #1a1a2e, #16213e);
+            --gradient-3: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            --success: #00b894;
+            --error: #e74c3c;
+            --warning: #f39c12;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark);
+            color: #fff;
+            overflow-x: hidden;
+        }
+        ::selection { background: var(--primary); color: #fff; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* ===== PRELOADER ===== */
+        .preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--dark);
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            z-index: 99999; transition: opacity 0.8s, visibility 0.8s;
+        }
+        .preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .preloader-car { font-size: 4rem; color: var(--primary); animation: carDrive 1.5s ease-in-out infinite; }
+        @keyframes carDrive {
+            0%, 100% { transform: translateX(-30px) rotate(-2deg); }
+            50% { transform: translateX(30px) rotate(2deg); }
+        }
+        .preloader-text {
+            margin-top: 20px; font-size: 1.2rem; font-weight: 600;
+            background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* ===== PARTICLES ===== */
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .particle {
+            position: absolute; width: 3px; height: 3px; background: var(--primary);
+            border-radius: 50%; opacity: 0.3; animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; } 90% { opacity: 0.3; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
+            padding: 15px 50px; display: flex; align-items: center; justify-content: space-between;
+            transition: all 0.4s; background: transparent;
+        }
+        .navbar.scrolled {
+            background: rgba(15, 15, 35, 0.95); backdrop-filter: blur(20px);
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3); padding: 10px 50px;
+        }
+        .nav-logo {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 1.6rem; font-weight: 800; text-decoration: none; color: #fff;
+        }
+        .nav-logo i { color: var(--primary); font-size: 1.8rem; }
+        .nav-logo span { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-links { display: flex; gap: 30px; list-style: none; align-items: center; }
+        .nav-links a {
+            color: #ccc; text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            position: relative; transition: color 0.3s;
+        }
+        .nav-links a:hover { color: #fff; }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px;
+            background: var(--gradient-1); transition: width 0.3s;
+        }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-btn {
+            padding: 10px 28px; background: var(--gradient-1); color: #fff; border: none;
+            border-radius: 50px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+            transition: transform 0.3s, box-shadow 0.3s; font-family: 'Poppins';
+        }
+        .nav-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,77,0,0.4); }
+
+        /* ===== NAV USER PROFILE (logged in state) ===== */
+        .nav-user { display: none; align-items: center; gap: 12px; position: relative; cursor: pointer; }
+        .nav-user.show { display: flex; }
+        .nav-user-avatar {
+            width: 40px; height: 40px; border-radius: 50%; background: var(--gradient-1);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1rem; border: 2px solid rgba(255,255,255,0.2);
+            transition: all 0.3s;
+        }
+        .nav-user:hover .nav-user-avatar { border-color: var(--primary); transform: scale(1.05); }
+        .nav-user-name { font-weight: 600; font-size: 0.9rem; }
+        .nav-user-dropdown {
+            position: absolute; top: 55px; right: 0; min-width: 240px;
+            background: var(--secondary); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 10px; opacity: 0; visibility: hidden;
+            transform: translateY(-10px); transition: all 0.3s;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .nav-user-dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown-header {
+            padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 5px;
+        }
+        .dropdown-header .name { font-weight: 700; font-size: 1rem; }
+        .dropdown-header .email { font-size: 0.8rem; color: #888; margin-top: 3px; }
+        .dropdown-header .role {
+            display: inline-block; margin-top: 8px; padding: 3px 12px;
+            border-radius: 50px; font-size: 0.7rem; font-weight: 600;
+            background: rgba(255,77,0,0.15); color: var(--primary);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .dropdown-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 15px; border-radius: 10px; cursor: pointer;
+            transition: background 0.2s; color: #ccc; font-size: 0.9rem;
+        }
+        .dropdown-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        .dropdown-item i { width: 20px; text-align: center; color: var(--primary); }
+        .dropdown-item.logout { color: var(--error); }
+        .dropdown-item.logout i { color: var(--error); }
+        .dropdown-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 5px 0; }
+
+        .hamburger { display: none; flex-direction: column; cursor: pointer; gap: 5px; }
+        .hamburger span { width: 28px; height: 3px; background: #fff; border-radius: 2px; transition: 0.3s; }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden; background: var(--gradient-3);
+        }
+        .hero-bg-shapes { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; }
+        .hero-shape { position: absolute; border-radius: 50%; opacity: 0.05; background: var(--primary); }
+        .hero-shape:nth-child(1) { width: 600px; height: 600px; top: -200px; right: -200px; animation: shapeFloat 8s ease-in-out infinite; }
+        .hero-shape:nth-child(2) { width: 400px; height: 400px; bottom: -100px; left: -100px; animation: shapeFloat 10s ease-in-out infinite reverse; }
+        .hero-shape:nth-child(3) { width: 300px; height: 300px; top: 50%; left: 50%; animation: shapeFloat 12s ease-in-out infinite; }
+        @keyframes shapeFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+        .hero-content { text-align: center; z-index: 2; max-width: 900px; padding: 0 20px; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--glass); border: 1px solid var(--glass-border);
+            padding: 8px 20px; border-radius: 50px; font-size: 0.85rem; color: var(--accent);
+            margin-bottom: 25px; backdrop-filter: blur(10px);
+            animation: fadeInDown 1s ease forwards; opacity: 0;
+        }
+        .hero-badge .dot { width: 8px; height: 8px; background: #00ff88; border-radius: 50%; animation: blink 1.5s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .hero h1 {
+            font-size: 4.2rem; font-weight: 900; line-height: 1.1; margin-bottom: 20px;
+            animation: fadeInUp 1s ease 0.2s forwards; opacity: 0;
+        }
+        .hero h1 .highlight { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p {
+            font-size: 1.15rem; color: #aaa; max-width: 600px; margin: 0 auto 40px;
+            line-height: 1.7; animation: fadeInUp 1s ease 0.4s forwards; opacity: 0;
+        }
+        .hero-buttons {
+            display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
+            animation: fadeInUp 1s ease 0.6s forwards; opacity: 0;
+        }
+        .btn-primary {
+            padding: 15px 40px; background: var(--gradient-1); color: #fff; border: none;
+            border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer;
+            transition: all 0.3s; font-family: 'Poppins'; position: relative; overflow: hidden;
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(255,77,0,0.4); }
+        .btn-secondary {
+            padding: 15px 40px; background: transparent; color: #fff;
+            border: 2px solid var(--glass-border); border-radius: 50px;
+            font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s;
+            font-family: 'Poppins'; backdrop-filter: blur(10px);
+        }
+        .btn-secondary:hover { border-color: var(--primary); background: rgba(255,77,0,0.1); transform: translateY(-3px); }
+        .hero-stats {
+            display: flex; gap: 50px; justify-content: center; margin-top: 60px;
+            animation: fadeInUp 1s ease 0.8s forwards; opacity: 0;
+        }
+        .stat { text-align: center; }
+        .stat-number { font-size: 2.5rem; font-weight: 800; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { font-size: 0.85rem; color: #888; margin-top: 5px; }
+        .hero-car-visual {
+            margin-top: 50px;
+            animation: fadeInUp 1s ease 1s forwards, carFloat 4s ease-in-out infinite; opacity: 0;
+        }
+        @keyframes carFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .car-emoji { font-size: 8rem; filter: drop-shadow(0 20px 40px rgba(255,77,0,0.3)); }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ===== SECTION COMMON ===== */
+        section { padding: 100px 50px; position: relative; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,77,0,0.1); border: 1px solid rgba(255,77,0,0.3);
+            padding: 6px 18px; border-radius: 50px; font-size: 0.8rem; color: var(--primary);
+            font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px;
+        }
+        .section-header h2 { font-size: 2.8rem; font-weight: 800; margin-bottom: 15px; }
+        .section-header h2 .highlight { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .section-header p { color: #888; font-size: 1.05rem; max-width: 600px; margin: 0 auto; }
+
+        /* ===== SEARCH BAR ===== */
+        .search-section { background: var(--secondary); padding: 60px 50px; }
+        .search-bar {
+            max-width: 1100px; margin: 0 auto;
+            background: var(--glass); border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 30px 40px;
+            display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap;
+            backdrop-filter: blur(20px);
+        }
+        .search-group { flex: 1; min-width: 200px; }
+        .search-group label { display: block; font-size: 0.8rem; color: #aaa; margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .search-group input, .search-group select {
+            width: 100%; padding: 12px 18px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+            color: #fff; font-family: 'Poppins'; font-size: 0.95rem; transition: border-color 0.3s;
+        }
+        .search-group input:focus, .search-group select:focus { outline: none; border-color: var(--primary); }
+        .search-group select option { background: var(--secondary); color: #fff; }
+        .search-btn {
+            padding: 14px 40px; background: var(--gradient-1); color: #fff; border: none;
+            border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'Poppins';
+            font-size: 1rem; transition: all 0.3s; white-space: nowrap;
+        }
+        .search-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,77,0,0.4); }
+
+        /* ===== CARS GRID ===== */
+        .cars-section { background: var(--dark); }
+        .cars-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px; max-width: 1200px; margin: 0 auto;
+        }
+        .car-card {
+            background: var(--glass); border: 1px solid var(--glass-border);
+            border-radius: 20px; overflow: hidden; transition: all 0.5s;
+            backdrop-filter: blur(10px); position: relative;
+            opacity: 0; transform: translateY(50px);
+        }
+        .car-card.visible { opacity: 1; transform: translateY(0); }
+        .car-card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: 0 20px 60px rgba(255,77,0,0.15); }
+        .car-card-badge {
+            position: absolute; top: 15px; left: 15px; z-index: 3;
+            padding: 5px 14px; border-radius: 50px; font-size: 0.75rem; font-weight: 700;
+        }
+        .badge-popular { background: var(--gradient-1); color: #fff; }
+        .badge-new { background: linear-gradient(135deg, #00b894, #00cec9); color: #fff; }
+        .badge-premium { background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff; }
+        .car-image {
+            height: 220px; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, rgba(255,77,0,0.05), rgba(243,156,18,0.05));
+            font-size: 7rem; position: relative; overflow: hidden;
+        }
+        .car-image::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 60%;
+            background: linear-gradient(to top, rgba(15,15,35,0.8), transparent);
+        }
+        .car-info { padding: 25px; }
+        .car-brand { font-size: 0.8rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .car-name { font-size: 1.4rem; font-weight: 700; margin: 5px 0 10px; }
+        .car-features { display: flex; gap: 10px; flex-wrap: wrap; margin: 15px 0; }
+        .car-feature {
+            display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #aaa;
+            background: rgba(255,255,255,0.03); padding: 5px 12px; border-radius: 8px;
+        }
+        .car-feature i { color: var(--primary); font-size: 0.7rem; }
+        .car-bottom {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.06); margin-top: 10px;
+        }
+        .car-price { font-size: 1.5rem; font-weight: 800; }
+        .car-price span { font-size: 0.85rem; font-weight: 400; color: #888; }
+        .car-price .rupee { color: var(--primary); }
+        .rent-btn {
+            padding: 10px 25px; background: var(--gradient-1); color: #fff; border: none;
+            border-radius: 50px; font-weight: 600; cursor: pointer; font-family: 'Poppins';
+            font-size: 0.85rem; transition: all 0.3s;
+        }
+        .rent-btn:hover { box-shadow: 0 8px 25px rgba(255,77,0,0.4); transform: scale(1.05); }
+
+        /* ===== FEATURES ===== */
+        .features-section { background: var(--secondary); }
+        .features-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px; max-width: 1100px; margin: 0 auto;
+        }
+        .feature-card {
+            background: var(--glass); border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 35px 30px; text-align: center;
+            transition: all 0.4s; backdrop-filter: blur(10px);
+            opacity: 0; transform: translateY(40px);
+        }
+        .feature-card.visible { opacity: 1; transform: translateY(0); }
+        .feature-card:hover { transform: translateY(-8px); border-color: var(--primary); }
+        .feature-icon {
+            width: 70px; height: 70px; background: rgba(255,77,0,0.1);
+            border-radius: 20px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; font-size: 1.8rem; color: var(--primary); transition: all 0.4s;
+        }
+        .feature-card:hover .feature-icon { background: var(--gradient-1); color: #fff; transform: rotateY(180deg); }
+        .feature-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+        .feature-card p { font-size: 0.9rem; color: #888; line-height: 1.6; }
+
+        /* ===== AUTH MODAL (FULL SCREEN) ===== */
+        .auth-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(15px);
+            z-index: 10000; display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.4s;
+        }
+        .auth-overlay.active { display: flex; opacity: 1; }
+        .auth-modal {
+            width: 90%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 0; position: relative;
+            animation: authModalIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+        }
+        @keyframes authModalIn {
+            from { opacity: 0; transform: scale(0.85) translateY(40px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .auth-modal-header {
+            padding: 35px 35px 0; text-align: center;
+        }
+        .auth-modal-header .auth-logo {
+            font-size: 3rem; margin-bottom: 10px;
+            animation: carFloat 3s ease-in-out infinite;
+        }
+        .auth-modal-header h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 5px; }
+        .auth-modal-header p { color: #888; font-size: 0.9rem; }
+        .auth-close {
+            position: absolute; top: 18px; right: 22px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); width: 36px; height: 36px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: #888; font-size: 1rem; cursor: pointer; transition: all 0.3s;
+        }
+        .auth-close:hover { background: rgba(255,77,0,0.2); color: var(--primary); border-color: var(--primary); }
+        .auth-body { padding: 25px 35px 35px; }
+
+        /* Auth Tabs */
+        .auth-tabs {
+            display: flex; background: rgba(255,255,255,0.04); border-radius: 14px;
+            padding: 4px; margin-bottom: 25px;
+        }
+        .auth-tab {
+            flex: 1; padding: 12px; text-align: center; font-weight: 600; cursor: pointer;
+            transition: all 0.3s; font-size: 0.95rem; border: none; background: transparent;
+            color: #666; font-family: 'Poppins'; border-radius: 12px;
+        }
+        .auth-tab.active {
+            background: var(--gradient-1); color: #fff;
+            box-shadow: 0 5px 20px rgba(255,77,0,0.3);
+        }
+        .auth-tab:hover:not(.active) { color: #aaa; }
+
+        /* Auth Forms */
+        .auth-form { display: none; }
+        .auth-form.active { display: block; animation: fadeInUp 0.4s ease; }
+        .form-group { margin-bottom: 18px; position: relative; }
+        .form-group label {
+            display: block; font-size: 0.78rem; color: #999; margin-bottom: 8px;
+            font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .form-input-wrap {
+            position: relative; display: flex; align-items: center;
+        }
+        .form-input-wrap i.input-icon {
+            position: absolute; left: 16px; color: #555; font-size: 0.9rem;
+            transition: color 0.3s; z-index: 2;
+        }
+        .form-input-wrap input, .form-input-wrap select {
+            width: 100%; padding: 14px 16px 14px 46px;
+            background: rgba(255,255,255,0.04); border: 2px solid rgba(255,255,255,0.08);
+            border-radius: 14px; color: #fff; font-family: 'Poppins'; font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .form-input-wrap input:focus, .form-input-wrap select:focus {
+            outline: none; border-color: var(--primary);
+            background: rgba(255,77,0,0.04);
+            box-shadow: 0 0 0 4px rgba(255,77,0,0.1);
+        }
+        .form-input-wrap input:focus + i.input-icon,
+        .form-input-wrap input:focus ~ i.input-icon { color: var(--primary); }
+        .form-input-wrap select option { background: var(--secondary); color: #fff; }
+
+        /* Password toggle */
+        .password-toggle {
+            position: absolute; right: 16px; color: #555; cursor: pointer;
+            font-size: 0.9rem; transition: color 0.3s; z-index: 2;
+        }
+        .password-toggle:hover { color: var(--primary); }
+
+        /* Validation */
+        .form-error {
+            font-size: 0.75rem; color: var(--error); margin-top: 6px; display: none;
+            align-items: center; gap: 5px;
+        }
+        .form-error.show { display: flex; animation: shakeError 0.4s ease; }
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .form-group.error .form-input-wrap input,
+        .form-group.error .form-input-wrap select { border-color: var(--error); }
+        .form-group.success .form-input-wrap input { border-color: var(--success); }
+
+        /* Password Strength */
+        .password-strength { margin-top: 8px; }
+        .strength-bar {
+            height: 4px; background: rgba(255,255,255,0.05); border-radius: 4px;
+            overflow: hidden; margin-bottom: 5px;
+        }
+        .strength-fill {
+            height: 100%; width: 0; border-radius: 4px; transition: all 0.4s;
+        }
+        .strength-text { font-size: 0.7rem; font-weight: 600; }
+
+        /* Remember me & forgot */
+        .form-extras {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px;
+        }
+        .remember-me { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .remember-me input[type="checkbox"] {
+            width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;
+        }
+        .remember-me span { font-size: 0.85rem; color: #aaa; }
+        .forgot-link { font-size: 0.85rem; color: var(--primary); cursor: pointer; transition: color 0.3s; background: none; border: none; font-family: 'Poppins'; }
+        .forgot-link:hover { color: var(--accent); text-decoration: underline; }
+
+        /* Submit button */
+        .auth-submit {
+            width: 100%; padding: 16px; background: var(--gradient-1); color: #fff; border: none;
+            border-radius: 14px; font-weight: 700; cursor: pointer; font-family: 'Poppins';
+            font-size: 1.05rem; transition: all 0.3s; position: relative; overflow: hidden;
+        }
+        .auth-submit:hover { box-shadow: 0 12px 35px rgba(255,77,0,0.4); transform: translateY(-2px); }
+        .auth-submit:active { transform: translateY(0); }
+        .auth-submit.loading { pointer-events: none; opacity: 0.8; }
+        .auth-submit .btn-text { transition: opacity 0.3s; }
+        .auth-submit .btn-loader {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .auth-submit.loading .btn-text { opacity: 0; }
+        .auth-submit.loading .btn-loader { opacity: 1; }
+        .spinner {
+            width: 24px; height: 24px; border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid #fff; border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Social / Divider */
+        .auth-divider {
+            display: flex; align-items: center; gap: 15px; margin: 22px 0;
+        }
+        .auth-divider::before, .auth-divider::after {
+            content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08);
+        }
+        .auth-divider span { font-size: 0.8rem; color: #666; white-space: nowrap; }
+        .auth-social {
+            display: flex; gap: 12px;
+        }
+        .social-btn {
+            flex: 1; padding: 12px; background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
+            color: #aaa; font-size: 1.1rem; cursor: pointer; transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-family: 'Poppins'; font-weight: 500; font-size: 0.85rem;
+        }
+        .social-btn:hover { border-color: var(--primary); background: rgba(255,77,0,0.05); color: #fff; }
+        .social-btn i { font-size: 1.1rem; }
+        .social-btn.google i { color: #ea4335; }
+        .social-btn.github i { color: #fff; }
+
+        /* ===== BOOKING MODAL ===== */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
+            display: none; align-items: center; justify-content: center; z-index: 10000;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--secondary); border: 1px solid var(--glass-border);
+            border-radius: 24px; padding: 40px; max-width: 500px; width: 90%;
+            animation: authModalIn 0.4s ease; position: relative;
+        }
+        .modal-close {
+            position: absolute; top: 15px; right: 20px; background: none; border: none;
+            color: #888; font-size: 1.5rem; cursor: pointer; transition: color 0.3s;
+        }
+        .modal-close:hover { color: var(--primary); }
+        .modal h2 { font-size: 1.5rem; margin-bottom: 5px; }
+        .modal .car-modal-name { color: var(--primary); font-size: 1rem; margin-bottom: 25px; }
+        .modal .form-group { margin-bottom: 18px; }
+        .modal .form-group label { display: block; font-size: 0.8rem; color: #aaa; margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .modal .form-group input {
+            width: 100%; padding: 12px 16px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+            color: #fff; font-family: 'Poppins'; font-size: 0.95rem;
+        }
+        .modal .form-group input:focus { outline: none; border-color: var(--primary); }
+        .modal-submit {
+            width: 100%; padding: 14px; background: var(--gradient-1); color: #fff; border: none;
+            border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'Poppins';
+            font-size: 1rem; margin-top: 10px; transition: all 0.3s;
+        }
+        .modal-submit:hover { box-shadow: 0 10px 30px rgba(255,77,0,0.4); }
+        .modal-price-summary {
+            background: rgba(255,77,0,0.08); border: 1px solid rgba(255,77,0,0.2);
+            border-radius: 12px; padding: 15px 20px; margin: 20px 0;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-price-summary .total-label { font-size: 0.9rem; color: #aaa; }
+        .modal-price-summary .total-amount { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed; top: 30px; right: 30px;
+            padding: 16px 28px; border-radius: 14px;
+            font-weight: 600; display: flex; align-items: center; gap: 12px;
+            transform: translateX(120%); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 99999; font-size: 0.9rem; max-width: 400px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.success { background: linear-gradient(135deg, #00b894, #00a381); color: #fff; }
+        .toast.error { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; }
+        .toast.warning { background: linear-gradient(135deg, #f39c12, #e67e22); color: #fff; }
+        .toast.info { background: linear-gradient(135deg, #3498db, #2980b9); color: #fff; }
+        .toast-icon { font-size: 1.2rem; }
+        .toast-close {
+            background: none; border: none; color: rgba(255,255,255,0.7);
+            cursor: pointer; font-size: 1rem; margin-left: 10px;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--secondary); padding: 60px 50px 30px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .footer-grid {
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px; max-width: 1200px; margin: 0 auto 40px;
+        }
+        .footer-about p { color: #888; font-size: 0.9rem; line-height: 1.7; margin: 15px 0 20px; }
+        .footer-social { display: flex; gap: 12px; }
+        .footer-social a {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: var(--glass); border: 1px solid var(--glass-border);
+            display: flex; align-items: center; justify-content: center;
+            color: #aaa; transition: all 0.3s; text-decoration: none;
+        }
+        .footer-social a:hover { background: var(--gradient-1); color: #fff; border-color: var(--primary); transform: translateY(-3px); }
+        .footer-col h4 { font-size: 1rem; font-weight: 700; margin-bottom: 20px; position: relative; }
+        .footer-col h4::after { content: ''; position: absolute; bottom: -8px; left: 0; width: 30px; height: 2px; background: var(--gradient-1); }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 10px; }
+        .footer-col ul li a { color: #888; text-decoration: none; font-size: 0.9rem; transition: color 0.3s; }
+        .footer-col ul li a:hover { color: var(--primary); }
+        .footer-bottom { text-align: center; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.05); color: #555; font-size: 0.85rem; }
+
+        /* ===== SCROLL TOP ===== */
+        .scroll-top {
+            position: fixed; bottom: 30px; right: 30px; width: 50px; height: 50px;
+            background: var(--gradient-1); border: none; border-radius: 50%;
+            color: #fff; font-size: 1.2rem; cursor: pointer;
+            opacity: 0; visibility: hidden; transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(255,77,0,0.3); z-index: 999;
+        }
+        .scroll-top.visible { opacity: 1; visibility: visible; }
+        .scroll-top:hover { transform: translateY(-3px); }
+
+        /* ===== MOBILE NAV ===== */
+        .mobile-nav {
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100%;
+            background: var(--secondary); z-index: 10001; padding: 80px 30px;
+            transition: right 0.4s; border-left: 1px solid var(--glass-border);
+        }
+        .mobile-nav.active { right: 0; }
+        .mobile-nav a {
+            display: block; padding: 15px 0; color: #ccc; text-decoration: none;
+            font-size: 1.1rem; font-weight: 500; border-bottom: 1px solid rgba(255,255,255,0.05); transition: color 0.3s;
+        }
+        .mobile-nav a:hover { color: var(--primary); }
+        .mobile-nav-close { position: absolute; top: 20px; right: 20px; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+        .mobile-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; display: none; }
+        .mobile-overlay.active { display: block; }
+
+        /* ===== CTA ===== */
+        .cta-section {
+            background: var(--gradient-3); text-align: center; padding: 120px 50px;
+            position: relative; overflow: hidden;
+        }
+        .cta-section::before {
+            content: ''; position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at center, rgba(255,77,0,0.08), transparent 60%);
+        }
+        .cta-section h2 { font-size: 3rem; font-weight: 800; margin-bottom: 20px; z-index: 2; position: relative; }
+        .cta-section p { font-size: 1.1rem; color: #aaa; margin-bottom: 40px; max-width: 500px; margin-left: auto; margin-right: auto; z-index: 2; position: relative; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 968px) {
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            .hero h1 { font-size: 2.8rem; }
+            section { padding: 80px 20px; }
+            .navbar { padding: 15px 20px; }
+            .search-bar { padding: 20px; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero-stats { flex-direction: column; gap: 20px; }
+            .cars-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+            .auth-modal { border-radius: 20px; }
+            .auth-body { padding: 20px 25px 30px; }
+            .auth-modal-header { padding: 25px 25px 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Preloader -->
+<div class="preloader" id="preloader">
+    <div class="preloader-car"><i class="fas fa-car-side"></i></div>
+    <div class="preloader-text">DriveIndia Loading...</div>
+</div>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Mobile Nav -->
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<div class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-close" id="mobileNavClose"><i class="fas fa-times"></i></button>
+    <a href="#home" onclick="closeMobileNav()">Home</a>
+    <a href="#cars" onclick="closeMobileNav()">Cars</a>
+    <a href="#features" onclick="closeMobileNav()">Why Us</a>
+    <a href="#testimonials" onclick="closeMobileNav()">Reviews</a>
+    <a href="#" onclick="closeMobileNav(); openAuthModal()" id="mobileLoginLink">Login / Sign Up</a>
+    <a href="#" onclick="closeMobileNav(); handleLogout()" id="mobileLogoutLink" style="display:none; color:#e74c3c;">Logout</a>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+    <a href="#home" class="nav-logo"><i class="fas fa-car-side"></i><span>DriveIndia</span></a>
+    <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#cars">Cars</a></li>
+        <li><a href="#features">Why Us</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
+        <li id="navLoginItem"><a href="#" onclick="openAuthModal(); return false;"><button class="nav-btn">Login / Sign Up</button></a></li>
+    </ul>
+    <!-- User Profile (shown when logged in) -->
+    <div class="nav-user" id="navUser" onclick="toggleDropdown()">
+        <div class="nav-user-avatar" id="navAvatar">R</div>
+        <div class="nav-user-name" id="navUserName">Robin</div>
+        <i class="fas fa-chevron-down" style="font-size:0.7rem; color:#888;"></i>
+        <div class="nav-user-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+                <div class="name" id="dropdownName">Robin Mishra</div>
+                <div class="email" id="dropdownEmail">robin@email.com</div>
+                <div class="role" id="dropdownRole">User</div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item" onclick="showToast('Profile page coming soon!', 'info')">
+                <i class="fas fa-user"></i> My Profile
+            </div>
+            <div class="dropdown-item" onclick="showToast('Bookings page coming soon!', 'info')">
+                <i class="fas fa-calendar-check"></i> My Bookings
+            </div>
+            <div class="dropdown-item" onclick="showToast('Settings page coming soon!', 'info')">
+                <i class="fas fa-cog"></i> Settings
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item logout" onclick="handleLogout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </div>
+        </div>
+    </div>
+    <div class="hamburger" id="hamburger" onclick="openMobileNav()">
+        <span></span><span></span><span></span>
+    </div>
+</nav>
+
+<!-- ===== AUTH MODAL ===== -->
+<div class="auth-overlay" id="authOverlay">
+    <div class="auth-modal">
+        <button class="auth-close" onclick="closeAuthModal()"><i class="fas fa-times"></i></button>
+        <div class="auth-modal-header">
+            <div class="auth-logo">🚗</div>
+            <h2 id="authTitle">Welcome Back</h2>
+            <p id="authSubtitle">Login to access your DriveIndia account</p>
+        </div>
+        <div class="auth-body">
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" id="signupTab" onclick="switchAuthTab('signup')">Sign Up</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)" novalidate>
+                <div class="form-group" id="loginEmailGroup">
+                    <label>Email Address</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
+                    </div>
+                    <div class="form-error" id="loginEmailError"><i class="fas fa-exclamation-circle"></i> <span></span></div>
+                </div>
+                <div class="form-group" id="loginPasswordGroup">
+                    <label>Password</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('loginPassword', this)"></i>
+                    </div>
+                    <div class="form-error" id="loginPasswordError"><i class="fas fa-exclamation-circle"></i> <span></span></div>
+                </div>
+                <div class="form-extras">
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe" checked>
+                        <span>Remember me</span>
+                    </label>
+                    <button type="button" class="forgot-link" onclick="handleForgotPassword()">Forgot Password?</button>
+                </div>
+                <button type="submit" class="auth-submit" id="loginSubmitBtn">
+                    <span class="btn-text"><i class="fas fa-sign-in-alt"></i> Login</span>
+                    <span class="btn-loader"><div class="spinner"></div></span>
+                </button>
+                <div class="auth-divider"><span>or continue with</span></div>
+                <div class="auth-social">
+                    <button type="button" class="social-btn google" onclick="showToast('Google OAuth coming soon!', 'info')"><i class="fab fa-google"></i> Google</button>
+                    <button type="button" class="social-btn github" onclick="showToast('GitHub OAuth coming soon!', 'info')"><i class="fab fa-github"></i> GitHub</button>
+                </div>
+            </form>
+
+            <!-- SIGNUP FORM -->
+            <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)" novalidate>
+                <div class="form-group" id="signupNameGroup">
+                    <label>Full Name</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="signupName" placeholder="Robin Mishra" autocomplete="name">
+                    </div>
+                    <div class="form-error" id="signupNameError"><i class="fas fa-exclamation-circle"></i> <span></span></div>
+                </div>
+                <div class="form-group" id="signupEmailGroup">
+                    <label>Email Address</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email">
+                    </div>
+                    <div class="form-error" id="signupEmailError"><i class="fas fa-exclamation-circle"></i> <span></span></div>
+                </div>
+                <div class="form-group" id="signupPhoneGroup">
+                    <label>Phone Number</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-phone input-icon"></i>
+                        <input type="tel" id="signupPhone" placeholder="+91 9546699805" autocomplete="tel">
+                    </div>
+                    <div class="form-error" id="signupPhoneError"><i class="fas fa-exclamation-circle"></i> <span></span></div>
+                </div>
+                <div class="form-group" id="signupRoleGroup">
+                    <label>Account Type</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-id-badge input-icon"></i>
+                        <select id="signupRole">
+                            <option value="user">🚗 User — Rent Vehicles</option>
+                            <option value="owner">🏢 Owner — List Vehicles</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" id="signupPasswordGroup">
+                    <label>Password</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="signupPassword" placeholder="Min 6 characters" autocomplete="new-password" oninput="checkPasswordStrength(this.value)">
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('signupPassword', this)"></i>
+                    </div>
+                    <div class="password-strength" id="passwordStrength" style="display:none">
+                        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                        <div class="strength-text" id="strengthText"></div>
+                    </div>
+                    <div class="form-error" id="signupPasswordError"><i class="fas fa-exclamation-circle"></i> <span></span></div>
+                </div>
+                <div class="form-group" id="signupConfirmGroup">
+                    <label>Confirm Password</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="signupConfirm" placeholder="Re-enter password" autocomplete="new-password">
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('signupConfirm', this)"></i>
+                    </div>
+                    <div class="form-error" id="signupConfirmError"><i class="fas fa-exclamation-circle"></i> <span></span></div>
+                </div>
+                <button type="submit" class="auth-submit" id="signupSubmitBtn">
+                    <span class="btn-text"><i class="fas fa-user-plus"></i> Create Account</span>
+                    <span class="btn-loader"><div class="spinner"></div></span>
+                </button>
+                <div class="auth-divider"><span>or continue with</span></div>
+                <div class="auth-social">
+                    <button type="button" class="social-btn google" onclick="showToast('Google OAuth coming soon!', 'info')"><i class="fab fa-google"></i> Google</button>
+                    <button type="button" class="social-btn github" onclick="showToast('GitHub OAuth coming soon!', 'info')"><i class="fab fa-github"></i> GitHub</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Hero Section -->
+<section class="hero" id="home">
+    <div class="hero-bg-shapes"><div class="hero-shape"></div><div class="hero-shape"></div><div class="hero-shape"></div></div>
+    <div class="hero-content">
+        <div class="hero-badge"><span class="dot"></span> India's #1 Vehicle Rental Platform</div>
+        <h1>Drive Your Dreams<br>Across <span class="highlight">Incredible India</span></h1>
+        <p>From the streets of Delhi to the beaches of Goa — rent premium Indian vehicles at unbeatable prices.</p>
+        <div class="hero-buttons">
+            <button class="btn-primary" onclick="scrollTo('cars')"><i class="fas fa-car"></i> &nbsp;Explore Cars</button>
+            <button class="btn-secondary" onclick="scrollTo('features')"><i class="fas fa-play-circle"></i> &nbsp;Learn More</button>
+        </div>
+        <div class="hero-stats">
+            <div class="stat"><div class="stat-number count-up" data-target="5000">0</div><div class="stat-label">Happy Customers</div></div>
+            <div class="stat"><div class="stat-number count-up" data-target="200">0</div><div class="stat-label">Vehicles Available</div></div>
+            <div class="stat"><div class="stat-number count-up" data-target="50">0</div><div class="stat-label">Cities Covered</div></div>
+        </div>
+        <div class="hero-car-visual"><div class="car-emoji">🚗</div></div>
+    </div>
+</section>
+
+<!-- Search -->
+<section class="search-section">
+    <div class="search-bar">
+        <div class="search-group"><label><i class="fas fa-map-marker-alt"></i> Pickup City</label>
+            <select><option>Delhi NCR</option><option>Mumbai</option><option>Bangalore</option><option>Hyderabad</option><option>Chennai</option><option>Bhopal</option><option>Pune</option><option>Jaipur</option><option>Goa</option></select>
+        </div>
+        <div class="search-group"><label><i class="fas fa-calendar"></i> Pickup Date</label><input type="date"></div>
+        <div class="search-group"><label><i class="fas fa-calendar-check"></i> Return Date</label><input type="date"></div>
+        <div class="search-group"><label><i class="fas fa-car"></i> Type</label>
+            <select><option>All</option><option>Hatchback</option><option>Sedan</option><option>SUV</option><option>Electric</option><option>Luxury</option></select>
+        </div>
+        <button class="search-btn" onclick="searchCars()"><i class="fas fa-search"></i> Search</button>
+    </div>
+</section>
+
+<!-- Cars Section -->
+<section class="cars-section" id="cars">
+    <div class="section-header">
+        <div class="section-tag"><i class="fas fa-fire"></i> Popular Rides</div>
+        <h2>Our <span class="highlight">Premium Fleet</span></h2>
+        <p>Choose from India's most loved cars — maintained to perfection.</p>
+    </div>
+    <div class="cars-grid" id="carsGrid"></div>
+</section>
+
+<!-- Features -->
+<section class="features-section" id="features">
+    <div class="section-header">
+        <div class="section-tag"><i class="fas fa-shield-alt"></i> Why DriveIndia</div>
+        <h2>Why <span class="highlight">Choose Us</span></h2>
+        <p>Unmatched quality, best prices, and pan-India coverage.</p>
+    </div>
+    <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon"><i class="fas fa-rupee-sign"></i></div><h3>Best Prices in India</h3><p>Starting ₹999/day. No hidden charges, GST included.</p></div>
+        <div class="feature-card"><div class="feature-icon"><i class="fas fa-shield-alt"></i></div><h3>Fully Insured</h3><p>Comprehensive insurance on every ride. Drive worry-free.</p></div>
+        <div class="feature-card"><div class="feature-icon"><i class="fas fa-clock"></i></div><h3>24/7 Support</h3><p>Round-the-clock roadside assistance. One call away.</p></div>
+        <div class="feature-card"><div class="feature-icon"><i class="fas fa-map-marked-alt"></i></div><h3>50+ Cities</h3><p>Pick up in one city, drop in another. Pan-India coverage.</p></div>
+        <div class="feature-card"><div class="feature-icon"><i class="fas fa-car-alt"></i></div><h3>150-Point Check</h3><p>Every vehicle inspected thoroughly before handover.</p></div>
+        <div class="feature-card"><div class="feature-icon"><i class="fas fa-mobile-alt"></i></div><h3>Instant Booking</h3><p>Book in 2 mins. Digital KYC, instant confirmation.</p></div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="testimonials">
+    <h2>Ready to Hit the <span class="highlight">Road?</span></h2>
+    <p>Join 5,000+ happy travellers across India.</p>
+    <button class="btn-primary" onclick="scrollTo('cars')"><i class="fas fa-car"></i> &nbsp;Book Your Ride Now</button>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div class="footer-about">
+            <a href="#" class="nav-logo"><i class="fas fa-car-side"></i><span>DriveIndia</span></a>
+            <p>India's most trusted vehicle rental platform. Budget hatchbacks to premium SUVs.</p>
+            <div class="footer-social">
+                <a href="https://github.com/Robin010101" target="_blank"><i class="fab fa-github"></i></a>
+                <a href="https://linkedin.com/in/robin-mishra-java" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+        <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="#home">Home</a></li><li><a href="#cars">Fleet</a></li><li><a href="#features">Why Us</a></li></ul></div>
+        <div class="footer-col"><h4>Vehicles</h4><ul><li><a href="#">Hatchbacks</a></li><li><a href="#">SUVs</a></li><li><a href="#">Electric</a></li></ul></div>
+        <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Help Center</a></li><li><a href="#">Privacy</a></li><li><a href="mailto:robinvats.rv@gmail.com">Contact</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 DriveIndia. Built with ❤️ by <strong>Robin Mishra</strong></p></div>
+</footer>
+
+<!-- Booking Modal -->
+<div class="modal-overlay" id="bookingModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeBooking()"><i class="fas fa-times"></i></button>
+        <h2>🚗 Book Your Ride</h2>
+        <p class="car-modal-name" id="modalCarName">Car Name</p>
+        <form onsubmit="confirmBooking(event)">
+            <div class="form-group"><label>Full Name</label><input type="text" id="bookingName" placeholder="Your name" required></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="bookingPhone" placeholder="+91 XXXXXXXXXX" required></div>
+            <div class="form-group"><label>Pickup Date</label><input type="date" id="modalPickup" required onchange="calcTotal()"></div>
+            <div class="form-group"><label>Return Date</label><input type="date" id="modalReturn" required onchange="calcTotal()"></div>
+            <div class="modal-price-summary">
+                <span class="total-label">Total (incl. GST)</span>
+                <span class="total-amount" id="modalTotal">₹0</span>
+            </div>
+            <button type="submit" class="modal-submit"><i class="fas fa-check-circle"></i> Confirm Booking</button>
+        </form>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><i class="toast-icon fas fa-check-circle"></i><span id="toastMsg"></span><button class="toast-close" onclick="hideToast()"><i class="fas fa-times"></i></button></div>
+
+<!-- Scroll Top -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-chevron-up"></i></button>
+
+<script>
+// ============================================================
+// ===== DATABASE (localStorage) & AUTH ENGINE =====
+// ============================================================
+
+const DB = {
+    getUsers() { return JSON.parse(localStorage.getItem('driveIndia_users') || '[]'); },
+    saveUsers(users) { localStorage.setItem('driveIndia_users', JSON.stringify(users)); },
+    getSession() { return JSON.parse(localStorage.getItem('driveIndia_session') || 'null'); },
+    saveSession(user) { localStorage.setItem('driveIndia_session', JSON.stringify(user)); },
+    clearSession() { localStorage.removeItem('driveIndia_session'); },
+    getBookings() { return JSON.parse(localStorage.getItem('driveIndia_bookings') || '[]'); },
+    saveBooking(booking) {
+        const bookings = this.getBookings();
+        bookings.push(booking);
+        localStorage.setItem('driveIndia_bookings', JSON.stringify(bookings));
+    },
+    hashPassword(password) {
+        // Simple hash for demo — in production use bcrypt on backend
+        let hash = 0;
+        for (let i = 0; i < password.length; i++) {
+            const char = password.charCodeAt(i);
+            hash = ((hash << 5) - hash) + char;
+            hash |= 0;
+        }
+        return 'h_' + Math.abs(hash).toString(36) + '_' + btoa(password).slice(0, 20);
+    },
+    verifyPassword(password, hash) {
+        return this.hashPassword(password) === hash;
+    }
+};
+
+// ============================================================
+// ===== CAR DATA =====
+// ============================================================
+
+const CARS = [
+    { brand: 'Maruti Suzuki', name: 'Swift Dzire', emoji: '🚙', fuel: 'Petrol', trans: 'Manual', seats: 5, feature: 'AC', price: 1499, badge: 'popular', badgeText: '🔥 Most Popular' },
+    { brand: 'Hyundai', name: 'Creta SX(O)', emoji: '🚗', fuel: 'Diesel', trans: 'Automatic', seats: 5, feature: 'Climate', price: 2999, badge: 'new', badgeText: '✨ New' },
+    { brand: 'Tata Motors', name: 'Harrier Adventure', emoji: '🏎️', fuel: 'Diesel', trans: 'Automatic', seats: 5, feature: 'Sunroof', price: 3499, badge: 'premium', badgeText: '👑 Premium' },
+    { brand: 'Mahindra', name: 'XUV700 AX7', emoji: '🚐', fuel: 'Diesel', trans: 'Automatic', seats: 7, feature: 'ADAS', price: 3999, badge: null },
+    { brand: 'Maruti Suzuki', name: 'Baleno Zeta', emoji: '🚘', fuel: 'Petrol', trans: 'AMT', seats: 5, feature: 'AC', price: 1299, badge: 'popular', badgeText: '🔥 Best Seller' },
+    { brand: 'Tata Motors', name: 'Nexon EV Max', emoji: '⚡', fuel: 'Electric', trans: 'Automatic', seats: 5, feature: 'Zero Emission', price: 2499, badge: 'new', badgeText: '⚡ Electric' },
+    { brand: 'Toyota', name: 'Innova Crysta', emoji: '🏁', fuel: 'Diesel', trans: 'Automatic', seats: 7, feature: 'Captain Seats', price: 4499, badge: 'premium', badgeText: '👑 Luxury' },
+    { brand: 'Kia', name: 'Seltos HTX+', emoji: '🚖', fuel: 'Petrol Turbo', trans: 'DCT', seats: 5, feature: 'Touchscreen', price: 2799, badge: null },
+    { brand: 'Hyundai', name: 'Venue S(O)+', emoji: '🚙', fuel: 'Petrol', trans: 'iMT', seats: 5, feature: 'Connected', price: 1899, badge: 'new', badgeText: '🆕 Latest' },
+];
+
+function renderCars() {
+    const grid = document.getElementById('carsGrid');
+    grid.innerHTML = CARS.map((car, i) => `
+        <div class="car-card" data-delay="${(i % 3) * 150}">
+            ${car.badge ? `<span class="car-card-badge badge-${car.badge}">${car.badgeText}</span>` : ''}
+            <div class="car-image">${car.emoji}</div>
+            <div class="car-info">
+                <div class="car-brand">${car.brand}</div>
+                <div class="car-name">${car.name}</div>
+                <div class="car-features">
+                    <div class="car-feature"><i class="fas fa-gas-pump"></i> ${car.fuel}</div>
+                    <div class="car-feature"><i class="fas fa-cog"></i> ${car.trans}</div>
+                    <div class="car-feature"><i class="fas fa-user-friends"></i> ${car.seats} Seats</div>
+                    <div class="car-feature"><i class="fas fa-star"></i> ${car.feature}</div>
+                </div>
+                <div class="car-bottom">
+                    <div class="car-price"><span class="rupee">₹</span>${car.price.toLocaleString('en-IN')}<span>/day</span></div>
+                    <button class="rent-btn" onclick="openBooking('${car.brand} ${car.name}', ${car.price})">Book Now</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    // Observe new cards
+    document.querySelectorAll('.car-card').forEach(el => observer.observe(el));
+}
+
+// ============================================================
+// ===== AUTH FUNCTIONS =====
+// ============================================================
+
+function openAuthModal(tab = 'login') {
+    document.getElementById('authOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    switchAuthTab(tab);
+    clearAllErrors();
+}
+
+function closeAuthModal() {
+    document.getElementById('authOverlay').classList.remove('active');
+    document.body.style.overflow = 'auto';
+    clearAllErrors();
+    // Reset forms
+    document.getElementById('loginForm').reset();
+    document.getElementById('signupForm').reset();
+    document.getElementById('passwordStrength').style.display = 'none';
+}
+
+function switchAuthTab(tab) {
+    document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+    document.getElementById('signupTab').classList.toggle('active', tab === 'signup');
+    document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+    document.getElementById('signupForm').classList.toggle('active', tab === 'signup');
+    document.getElementById('authTitle').textContent = tab === 'login' ? 'Welcome Back' : 'Create Account';
+    document.getElementById('authSubtitle').textContent = tab === 'login'
+        ? 'Login to access your DriveIndia account'
+        : 'Join DriveIndia and start your journey';
+    clearAllErrors();
+}
+
+function togglePassword(inputId, icon) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+
+function showFieldError(groupId, errorId, message) {
+    document.getElementById(groupId).classList.add('error');
+    document.getElementById(groupId).classList.remove('success');
+    const errEl = document.getElementById(errorId);
+    errEl.querySelector('span').textContent = message;
+    errEl.classList.add('show');
+}
+
+function clearFieldError(groupId, errorId) {
+    document.getElementById(groupId).classList.remove('error');
+    document.getElementById(errorId).classList.remove('show');
+}
+
+function setFieldSuccess(groupId) {
+    document.getElementById(groupId).classList.remove('error');
+    document.getElementById(groupId).classList.add('success');
+}
+
+function clearAllErrors() {
+    document.querySelectorAll('.form-group').forEach(g => { g.classList.remove('error', 'success'); });
+    document.querySelectorAll('.form-error').forEach(e => e.classList.remove('show'));
+}
+
+// Password Strength Checker
+function checkPasswordStrength(password) {
+    const strengthDiv = document.getElementById('passwordStrength');
+    const fill = document.getElementById('strengthFill');
+    const text = document.getElementById('strengthText');
+
+    if (!password) { strengthDiv.style.display = 'none'; return; }
+    strengthDiv.style.display = 'block';
+
+    let score = 0;
+    if (password.length >= 6) score++;
+    if (password.length >= 10) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+
+    const levels = [
+        { w: '20%', color: '#e74c3c', text: 'Very Weak', textColor: '#e74c3c' },
+        { w: '40%', color: '#e67e22', text: 'Weak', textColor: '#e67e22' },
+        { w: '60%', color: '#f1c40f', text: 'Fair', textColor: '#f1c40f' },
+        { w: '80%', color: '#2ecc71', text: 'Strong', textColor: '#2ecc71' },
+        { w: '100%', color: '#00b894', text: 'Very Strong 💪', textColor: '#00b894' },
+    ];
+
+    const level = levels[Math.min(score, 4)];
+    fill.style.width = level.w;
+    fill.style.background = level.color;
+    text.textContent = level.text;
+    text.style.color = level.textColor;
+}
+
+// Validation helpers
+function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+function isValidPhone(phone) { return /^(\+91[\s-]?)?[6-9]\d{9}$/.test(phone.replace(/\s/g, '')); }
+
+// ===== HANDLE LOGIN =====
+async function handleLogin(e) {
+    e.preventDefault();
+    clearAllErrors();
+
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    let hasError = false;
+
+    if (!email) { showFieldError('loginEmailGroup', 'loginEmailError', 'Email is required'); hasError = true; }
+    else if (!isValidEmail(email)) { showFieldError('loginEmailGroup', 'loginEmailError', 'Enter a valid email address'); hasError = true; }
+    else { setFieldSuccess('loginEmailGroup'); }
+
+    if (!password) { showFieldError('loginPasswordGroup', 'loginPasswordError', 'Password is required'); hasError = true; }
+    else if (password.length < 6) { showFieldError('loginPasswordGroup', 'loginPasswordError', 'Password must be at least 6 characters'); hasError = true; }
+    else { setFieldSuccess('loginPasswordGroup'); }
+
+    if (hasError) return;
+
+    // Show loading
+    const btn = document.getElementById('loginSubmitBtn');
+    btn.classList.add('loading');
+
+    // Simulate network delay
+    await delay(1500);
+
+    // Check database
+    const users = DB.getUsers();
+    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+    if (!user) {
+        btn.classList.remove('loading');
+        showFieldError('loginEmailGroup', 'loginEmailError', 'No account found with this email');
+        return;
+    }
+
+    if (!DB.verifyPassword(password, user.passwordHash)) {
+        btn.classList.remove('loading');
+        showFieldError('loginPasswordGroup', 'loginPasswordError', 'Incorrect password. Try again.');
+        return;
+    }
+
+    // SUCCESS — create session
+    const session = { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role, loginAt: new Date().toISOString() };
+    DB.saveSession(session);
+
+    btn.classList.remove('loading');
+    closeAuthModal();
+    updateUIForLoggedInUser(session);
+    showToast(`Welcome back, ${user.name.split(' ')[0]}! 🎉`, 'success');
+}
+
+// ===== HANDLE SIGNUP =====
+async function handleSignup(e) {
+    e.preventDefault();
+    clearAllErrors();
+
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const phone = document.getElementById('signupPhone').value.trim();
+    const role = document.getElementById('signupRole').value;
+    const password = document.getElementById('signupPassword').value;
+    const confirm = document.getElementById('signupConfirm').value;
+    let hasError = false;
+
+    if (!name || name.length < 2) { showFieldError('signupNameGroup', 'signupNameError', 'Name must be at least 2 characters'); hasError = true; }
+    else { setFieldSuccess('signupNameGroup'); }
+
+    if (!email) { showFieldError('signupEmailGroup', 'signupEmailError', 'Email is required'); hasError = true; }
+    else if (!isValidEmail(email)) { showFieldError('signupEmailGroup', 'signupEmailError', 'Enter a valid email address'); hasError = true; }
+    else { setFieldSuccess('signupEmailGroup'); }
+
+    if (!phone) { showFieldError('signupPhoneGroup', 'signupPhoneError', 'Phone number is required'); hasError = true; }
+    else if (!isValidPhone(phone)) { showFieldError('signupPhoneGroup', 'signupPhoneError', 'Enter a valid Indian phone number'); hasError = true; }
+    else { setFieldSuccess('signupPhoneGroup'); }
+
+    if (!password) { showFieldError('signupPasswordGroup', 'signupPasswordError', 'Password is required'); hasError = true; }
+    else if (password.length < 6) { showFieldError('signupPasswordGroup', 'signupPasswordError', 'Minimum 6 characters required'); hasError = true; }
+    else { setFieldSuccess('signupPasswordGroup'); }
+
+    if (!confirm) { showFieldError('signupConfirmGroup', 'signupConfirmError', 'Please confirm your password'); hasError = true; }
+    else if (password !== confirm) { showFieldError('signupConfirmGroup', 'signupConfirmError', 'Passwords do not match'); hasError = true; }
+    else { setFieldSuccess('signupConfirmGroup'); }
+
+    if (hasError) return;
+
+    // Check if email already exists
+    const users = DB.getUsers();
+    if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+        showFieldError('signupEmailGroup', 'signupEmailError', 'An account with this email already exists');
+        return;
+    }
+
+    // Show loading
+    const btn = document.getElementById('signupSubmitBtn');
+    btn.classList.add('loading');
+    await delay(2000);
+
+    // Create user
+    const newUser = {
+        id: 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+        name, email, phone, role,
+        passwordHash: DB.hashPassword(password),
+        createdAt: new Date().toISOString()
+    };
+
+    users.push(newUser);
+    DB.saveUsers(users);
+
+    // Auto-login after signup
+    const session = { id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone, role: newUser.role, loginAt: new Date().toISOString() };
+    DB.saveSession(session);
+
+    btn.classList.remove('loading');
+    closeAuthModal();
+    updateUIForLoggedInUser(session);
+    showToast(`Account created! Welcome, ${name.split(' ')[0]}! 🎉`, 'success');
+}
+
+// ===== LOGOUT =====
+function handleLogout() {
+    DB.clearSession();
+    updateUIForLoggedOutUser();
+    closeDropdown();
+    showToast('You have been logged out. See you soon! 👋', 'warning');
+}
+
+// ===== FORGOT PASSWORD =====
+function handleForgotPassword() {
+    const email = document.getElementById('loginEmail').value.trim();
+    if (!email || !isValidEmail(email)) {
+        showFieldError('loginEmailGroup', 'loginEmailError', 'Enter your email first, then click Forgot Password');
+        return;
+    }
+    const users = DB.getUsers();
+    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    if (!user) {
+        showFieldError('loginEmailGroup', 'loginEmailError', 'No account found with this email');
+        return;
+    }
+    // In real app, send email. Here we just reset to "123456"
+    user.passwordHash = DB.hashPassword('123456');
+    DB.saveUsers(users);
+    showToast(`Password reset to "123456". Please change it after login!`, 'info');
+}
+
+// ============================================================
+// ===== UI STATE MANAGEMENT =====
+// ============================================================
+
+function updateUIForLoggedInUser(session) {
+    // Hide login button
+    document.getElementById('navLoginItem').style.display = 'none';
+    // Show user profile
+    const navUser = document.getElementById('navUser');
+    navUser.classList.add('show');
+    document.getElementById('navAvatar').textContent = session.name.charAt(0).toUpperCase();
+    document.getElementById('navUserName').textContent = session.name.split(' ')[0];
+    document.getElementById('dropdownName').textContent = session.name;
+    document.getElementById('dropdownEmail').textContent = session.email;
+    document.getElementById('dropdownRole').textContent = session.role === 'owner' ? '🏢 Owner' : '🚗 User';
+    // Mobile nav
+    document.getElementById('mobileLoginLink').style.display = 'none';
+    document.getElementById('mobileLogoutLink').style.display = 'block';
+}
+
+function updateUIForLoggedOutUser() {
+    document.getElementById('navLoginItem').style.display = 'block';
+    document.getElementById('navUser').classList.remove('show');
+    document.getElementById('mobileLoginLink').style.display = 'block';
+    document.getElementById('mobileLogoutLink').style.display = 'none';
+}
+
+function toggleDropdown() {
+    document.getElementById('userDropdown').classList.toggle('show');
+}
+function closeDropdown() {
+    document.getElementById('userDropdown').classList.remove('show');
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', (e) => {
+    const navUser = document.getElementById('navUser');
+    if (!navUser.contains(e.target)) closeDropdown();
+});
+
+// ============================================================
+// ===== BOOKING (Protected — requires login) =====
+// ============================================================
+
+let currentPrice = 0;
+let currentCarName = '';
+
+function openBooking(carName, price) {
+    const session = DB.getSession();
+    if (!session) {
+        showToast('Please login first to book a vehicle! 🔐', 'warning');
+        setTimeout(() => openAuthModal('login'), 500);
+        return;
+    }
+    currentPrice = price;
+    currentCarName = carName;
+    document.getElementById('modalCarName').textContent = carName;
+    document.getElementById('modalTotal').textContent = '₹' + price.toLocaleString('en-IN');
+    document.getElementById('bookingName').value = session.name;
+    document.getElementById('bookingPhone').value = session.phone || '';
+    document.getElementById('bookingModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeBooking() {
+    document.getElementById('bookingModal').classList.remove('active');
+    document.body.style.overflow = 'auto';
+}
+
+function calcTotal() {
+    const p = new Date(document.getElementById('modalPickup').value);
+    const r = new Date(document.getElementById('modalReturn').value);
+    if (p && r && r > p) {
+        const days = Math.ceil((r - p) / (86400000));
+        const subtotal = days * currentPrice;
+        const gst = Math.round(subtotal * 0.18);
+        document.getElementById('modalTotal').textContent = '₹' + (subtotal + gst).toLocaleString('en-IN') + ` (${days}d + GST)`;
+    }
+}
+
+function confirmBooking(e) {
+    e.preventDefault();
+    const session = DB.getSession();
+    DB.saveBooking({
+        id: 'BK' + Date.now(),
+        userId: session.id,
+        car: currentCarName,
+        name: document.getElementById('bookingName').value,
+        phone: document.getElementById('bookingPhone').value,
+        pickup: document.getElementById('modalPickup').value,
+        returnDate: document.getElementById('modalReturn').value,
+        total: document.getElementById('modalTotal').textContent,
+        bookedAt: new Date().toISOString()
+    });
+    closeBooking();
+    showToast(`🎉 Booking confirmed for ${currentCarName}! Check email for details.`, 'success');
+}
+
+// ============================================================
+// ===== TOAST SYSTEM =====
+// ============================================================
+
+let toastTimeout;
+function showToast(msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    const icon = toast.querySelector('.toast-icon');
+    document.getElementById('toastMsg').textContent = msg;
+
+    toast.className = 'toast ' + type;
+    const icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+    icon.className = 'toast-icon fas ' + (icons[type] || icons.success);
+
+    clearTimeout(toastTimeout);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 4000);
+}
+function hideToast() { document.getElementById('toast').classList.remove('show'); }
+
+// ============================================================
+// ===== UTILITY & ANIMATIONS =====
+// ============================================================
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function scrollTo(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+
+function searchCars() {
+    showToast('🔍 Searching available vehicles...', 'info');
+    setTimeout(() => { scrollTo('cars'); showToast('✅ 9 vehicles found in your area!', 'success'); }, 1500);
+}
+
+// Particles
+const particlesContainer = document.getElementById('particles');
+for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.width = (Math.random() * 4 + 1) + 'px';
+    p.style.height = p.style.width;
+    particlesContainer.appendChild(p);
+}
+
+// Navbar scroll
+window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 80);
+    document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 500);
+});
+
+// Scroll animations observer
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const d = entry.target.getAttribute('data-delay') || 0;
+            setTimeout(() => entry.target.classList.add('visible'), d);
+        }
+    });
+}, { threshold: 0.1 });
+document.querySelectorAll('.feature-card, .car-card').forEach(el => observer.observe(el));
+
+// Count up
+function startCountUp() {
+    document.querySelectorAll('.count-up').forEach(counter => {
+        const target = parseInt(counter.dataset.target);
+        let current = 0;
+        const step = target / 120;
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) { counter.textContent = target.toLocaleString('en-IN') + '+'; clearInterval(timer); }
+            else counter.textContent = Math.floor(current).toLocaleString('en-IN');
+        }, 16);
+    });
+}
+
+// Mobile Nav
+function openMobileNav() { document.getElementById('mobileNav').classList.add('active'); document.getElementById('mobileOverlay').classList.add('active'); }
+function closeMobileNav() { document.getElementById('mobileNav').classList.remove('active'); document.getElementById('mobileOverlay').classList.remove('active'); }
+document.getElementById('mobileNavClose').addEventListener('click', closeMobileNav);
+document.getElementById('mobileOverlay').addEventListener('click', closeMobileNav);
+
+// Close modals on overlay click
+document.getElementById('authOverlay').addEventListener('click', (e) => { if (e.target === document.getElementById('authOverlay')) closeAuthModal(); });
+document.getElementById('bookingModal').addEventListener('click', (e) => { if (e.target === document.getElementById('bookingModal')) closeBooking(); });
+
+// Escape key
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeAuthModal(); closeBooking(); closeMobileNav(); } });
+
+// Set min dates
+document.querySelectorAll('input[type="date"]').forEach(input => input.setAttribute('min', new Date().toISOString().split('T')[0]));
+
+// ============================================================
+// ===== INIT =====
+// ============================================================
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('preloader').classList.add('hidden');
+        startCountUp();
+    }, 1800);
+
+    renderCars();
+
+    // Check existing session (persist login)
+    const session = DB.getSession();
+    if (session) {
+        updateUIForLoggedInUser(session);
+    }
+});
+
+// Live field validation (real-time feedback)
+document.getElementById('loginEmail').addEventListener('blur', function() {
+    if (this.value && !isValidEmail(this.value)) showFieldError('loginEmailGroup', 'loginEmailError', 'Invalid email format');
+    else if (this.value) { clearFieldError('loginEmailGroup', 'loginEmailError'); setFieldSuccess('loginEmailGroup'); }
+});
+document.getElementById('signupEmail').addEventListener('blur', function() {
+    if (this.value && !isValidEmail(this.value)) showFieldError('signupEmailGroup', 'signupEmailError', 'Invalid email format');
+    else if (this.value) {
+        const exists = DB.getUsers().find(u => u.email.toLowerCase() === this.value.toLowerCase());
+        if (exists) showFieldError('signupEmailGroup', 'signupEmailError', 'This email is already registered');
+        else { clearFieldError('signupEmailGroup', 'signupEmailError'); setFieldSuccess('signupEmailGroup'); }
+    }
+});
+document.getElementById('signupPhone').addEventListener('blur', function() {
+    if (this.value && !isValidPhone(this.value)) showFieldError('signupPhoneGroup', 'signupPhoneError', 'Enter valid Indian number (e.g. 9546699805)');
+    else if (this.value) { clearFieldError('signupPhoneGroup', 'signupPhoneError'); setFieldSuccess('signupPhoneGroup'); }
+});
+document.getElementById('signupConfirm').addEventListener('input', function() {
+    const pwd = document.getElementById('signupPassword').value;
+    if (this.value && this.value !== pwd) showFieldError('signupConfirmGroup', 'signupConfirmError', 'Passwords do not match');
+    else if (this.value && this.value === pwd) { clearFieldError('signupConfirmGroup', 'signupConfirmError'); setFieldSuccess('signupConfirmGroup'); }
+});
+
+// Clear errors on input focus
+document.querySelectorAll('.auth-form input, .auth-form select').forEach(input => {
+    input.addEventListener('focus', () => {
+        const group = input.closest('.form-group');
+        if (group) { group.classList.remove('error'); const err = group.querySelector('.form-error'); if (err) err.classList.remove('show'); }
+    });
+});
+
+console.log('%c🚗 DriveIndia - Built by Robin Mishra', 'color: #ff4d00; font-size: 20px; font-weight: bold;');
+</script>
+
+</body>
+</html>
